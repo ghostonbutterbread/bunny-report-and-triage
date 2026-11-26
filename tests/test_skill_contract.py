@@ -206,6 +206,9 @@ class SkillContract(unittest.TestCase):
         self.assertIn("That faithful copy is allowed in report-only mode", self.skill)
         self.assertIn("A new value-harvest snippet is not covered by the recorded run", self.skill)
         self.assertNotIn("neither authors nor executes a PoC", self.readme)
+        rules = self.skill.split("### Report Rules", 1)[1].split("### Knowledge-Assumption Audit", 1)[0]
+        self.assertIn("In report-only mode, a faithful copy of a recorded request", rules)
+        self.assertIn("be marked unverified with the package kept YELLOW", rules)
         package = self.skill.split("## Submission package", 1)[1].split("## Editing an existing report", 1)[0]
         self.assertIn("Any PoC in the package, including an inline `curl`", package)
         reply = self.skill.split("## Follow-ups and program comments", 1)[1].split("## Full report workflow", 1)[0]
