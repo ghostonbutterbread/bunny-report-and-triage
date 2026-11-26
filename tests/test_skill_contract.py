@@ -203,6 +203,9 @@ class SkillContract(unittest.TestCase):
         self.assertIn("author or change any PoC (standalone, browser JavaScript, inline `curl`, or manual replay)", self.skill)
         self.assertIn("Copying a recorded request into the report", self.skill)
         self.assertIn("the recorded run satisfies the readiness gate for that copy", self.skill)
+        self.assertIn("That faithful copy is allowed in report-only mode", self.skill)
+        self.assertIn("A new value-harvest snippet is not covered by the recorded run", self.skill)
+        self.assertNotIn("neither authors nor executes a PoC", self.readme)
         package = self.skill.split("## Submission package", 1)[1].split("## Editing an existing report", 1)[0]
         self.assertIn("Any PoC in the package, including an inline `curl`", package)
         reply = self.skill.split("## Follow-ups and program comments", 1)[1].split("## Full report workflow", 1)[0]
