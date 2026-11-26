@@ -67,7 +67,7 @@ class SkillContract(unittest.TestCase):
 
     def test_upstream_report_and_decision_gates(self):
         for phrase in (
-            "### Summary", "### Reproduction", "### Impact", "### Remediation",
+            "### Summary", "### Steps to reproduce", "### Impact", "### Remediation",
             "Paste test before delivery", "Source-fidelity and privacy test before delivery",
             "Preserve material shareable evidence", "CVSS:        X.X",
             "Bounty Est:  [$range]", "If GREEN: say the report is a candidate for review",
@@ -199,6 +199,10 @@ class SkillContract(unittest.TestCase):
                 self.assertTrue(phrase in self.skill, f"Missing: {phrase}")
         self.assertNotIn("does not need it", self.skill)
         self.assertNotIn("for a standalone PoC, `triager-first-poc-authoring`", self.skill)
+        self.assertNotIn("change a standalone PoC, follow", self.skill)
+        self.assertIn("author or change any PoC (standalone, browser JavaScript, inline `curl`, or manual replay)", self.skill)
+        self.assertIn("Copying a recorded request into the report", self.skill)
+        self.assertIn("the recorded run satisfies the readiness gate for that copy", self.skill)
         package = self.skill.split("## Submission package", 1)[1].split("## Editing an existing report", 1)[0]
         self.assertIn("Any PoC in the package, including an inline `curl`", package)
         reply = self.skill.split("## Follow-ups and program comments", 1)[1].split("## Full report workflow", 1)[0]
@@ -299,6 +303,12 @@ class SkillContract(unittest.TestCase):
         self.assertIn("From the Summary alone", audit)
         self.assertIn("only the five template sections", audit)
         self.assertNotIn("Lead with the worst-case proven impact", self.skill)
+        self.assertNotIn("bounds to their own sections", summary)
+        self.assertIn("a material limit on the claim may take one clause", summary)
+        self.assertIn("never invent source details", template)
+        self.assertIn("Proof values and negative controls stay in the report (Rule 12)", section)
+        self.assertIn("proof values and negative controls stay in the report under Rule 12", self.skill)
+        self.assertIn("In Steps to reproduce, use short numbered steps", self.skill)
         self.assertIn("Front-load what the bug is, why it exists, and its impact", self.skill)
         self.assertIn("five sections", self.readme)
 
@@ -310,16 +320,19 @@ class SkillContract(unittest.TestCase):
         for phrase in (
             "Load this skill before changing any submission report",
             "legacy `SUBMISSION.md` or `REPORT.md`",
-            "triager feedback", "your own corrections",
-            "Edit the requested file in place",
+            "a report named in the current request", "Do not restructure other reports you come across",
+            "Triager feedback on a submitted report is answered under Follow-ups",
+            "Phase 5 ledger, path-component, and symlink checks", "edit the requested file in place",
             "current Report Template and Report Rules",
             "keep every proof value, negative control, and reproduction step",
+            "drop other material only when `EVIDENCE.md` or linked proof already holds it",
             "_archive/<report-name>.pre-rewrite-<UTC timestamp>.md",
+            "exclusively (`O_EXCL`) and read it back", "already submitted",
             "does not authorize live testing",
             "on the whole edited file",
         ):
             with self.subTest(phrase=phrase):
-                self.assertIn(phrase, edit)
+                self.assertIn(phrase.lower(), edit.lower())
         phase5 = self.skill.split("## PHASE 5", 1)[1].split("### Report Template", 1)[0]
         self.assertIn("When writing a new report, do not create or edit", phase5)
         self.assertIn("changing an existing report follows Editing an existing report", phase5)
