@@ -274,6 +274,52 @@ class SkillContract(unittest.TestCase):
         self.assertIn("plain, direct sentences", audience)
         self.assertIn("every technical claim precise", audience)
 
+    def test_template_opens_with_what_why_impact_in_five_sections(self):
+        template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
+        headings = [line for line in template.splitlines() if line.startswith("### ")]
+        self.assertEqual(
+            headings,
+            ["### Summary", "### Why it exists", "### Steps to reproduce", "### Impact", "### Remediation"],
+        )
+        summary = template.split("### Summary", 1)[1].split("### Why it exists", 1)[0]
+        order = [summary.index(p) for p in ("what the vulnerability is", "why it exists", "what it means for the company")]
+        self.assertEqual(order, sorted(order))
+        self.assertNotIn("Lead with impact", summary)
+        self.assertIn("root cause", template.split("### Why it exists", 1)[1].split("### Steps to reproduce", 1)[0])
+        section = self.skill.split("### Report Template", 1)[1].split("### Report Rules", 1)[0]
+        self.assertIn("Use only these five sections", section)
+        self.assertIn("### Program-required details", section)
+        self.assertIn("**Root cause**", self.skill.split("## PHASE 1: INTAKE", 1)[1].split("## SOURCE FIDELITY", 1)[0])
+        audit = self.skill.split("### Knowledge-Assumption Audit", 1)[1].split("## PHASE 6", 1)[0]
+        self.assertIn("From the Summary alone", audit)
+        self.assertIn("only the five template sections", audit)
+        self.assertNotIn("Lead with the worst-case proven impact", self.skill)
+        self.assertIn("Front-load what the bug is, why it exists, and its impact", self.skill)
+        self.assertIn("five sections", self.readme)
+
+    def test_edits_route_through_skill_and_keep_template(self):
+        description = self.skill.split("description:", 1)[1].split("\n", 1)[0]
+        self.assertIn("edit", description)
+        self.assertLessEqual(len(description.strip().strip('"')), 60)
+        edit = self.skill.split("## Editing an existing report", 1)[1].split("Your goals:", 1)[0]
+        for phrase in (
+            "Load this skill before changing any submission report",
+            "legacy `SUBMISSION.md` or `REPORT.md`",
+            "triager feedback", "your own corrections",
+            "Edit the requested file in place",
+            "current Report Template and Report Rules",
+            "keep every proof value, negative control, and reproduction step",
+            "_archive/<report-name>.pre-rewrite-<UTC timestamp>.md",
+            "does not authorize live testing",
+            "on the whole edited file",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, edit)
+        phase5 = self.skill.split("## PHASE 5", 1)[1].split("### Report Template", 1)[0]
+        self.assertIn("When writing a new report, do not create or edit", phase5)
+        self.assertIn("changing an existing report follows Editing an existing report", phase5)
+        self.assertIn("To edit an existing report, load the skill first", self.readme)
+
 
 if __name__ == "__main__":
     unittest.main()

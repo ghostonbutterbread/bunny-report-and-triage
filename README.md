@@ -61,7 +61,13 @@ For a verified, populated finding with resolvable evidence-index pointers, the s
 reports/D15-api-idor/example-com-idor-D15.md
 ```
 
-It never overwrites a previous report, edits the source, ledger, PoC, or canonical files, or writes a report from a pending scaffold. Internal triage commentary stays outside the report file. Authored prose in the submission report and triage summary uses plain hyphens, no em dashes; literal commands, payloads, URLs, and quoted evidence stay unchanged.
+A new report never overwrites a previous report, edits the source, ledger, PoC, or canonical files, or is written from a pending scaffold. Internal triage commentary stays outside the report file.
+
+The report has five sections: **Summary**, **Why it exists**, **Steps to reproduce**, **Impact**, and **Remediation**. The Summary says, in about three short sentences, what the vulnerability is and where, why it exists, and what it means for the company. Why it exists gives the root cause for a technical reader. Steps to reproduce gives the triager everything needed to reproduce it. A short Program-required details list is added only when the program asks for extra fields; investigation history and other detail stay in `EVIDENCE.md`.
+
+To edit an existing report, load the skill first and edit that file in place. The edited report must follow the current template; a restructure first copies the old text to `_archive/<report-name>.pre-rewrite-<UTC timestamp>.md` in the same packet.
+
+Authored prose in the submission report and triage summary uses plain hyphens, no em dashes; literal commands, payloads, URLs, and quoted evidence stay unchanged.
 Keep each authored paragraph on one source line without manually wrapping it; preserve literal evidence line breaks. The report's **Prerequisites** are short bullet points. **Proof of Concept** uses a recorded request-level curl when appropriate, with browser-to-shell harvest for reviewer-specific non-secret values; a recorded standalone `poc.<ext>` beside `EVIDENCE.md` is referenced with its exact invocation and manual replay only when the existing evidence supports it. Optional screenshots and supporting artifacts belong in `evidence/` and are described in `EVIDENCE.md`. Report-only work neither authors nor executes a PoC. A separately authorized PoC-authoring task follows `triager-first-poc-authoring` and `poc-tooling-policy`, including final-artifact effect verification. Reviewer authentication is supplied at runtime, not embedded in the shareable report. This trial fork is not automatically integrated into the canonical BBH reporting pipeline.
 
 ## Repository contents

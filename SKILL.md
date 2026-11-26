@@ -1,7 +1,7 @@
 ---
 name: bunny-report-and-triage
-description: "Use for reports, triage, program follow-ups, or comments."
-argument-hint: "<report evidence and ledger context, or relevant follow-up exchange and proof>"
+description: "Use to write or edit reports, triage, follow-ups, comments."
+argument-hint: "<report evidence and ledger context, an existing report to edit, or relevant follow-up exchange and proof>"
 allowed-tools: [Read, Glob, Grep, Bash, Write, Edit, Agent, WebFetch, WebSearch]
 ---
 
@@ -23,11 +23,21 @@ Act as a rigorous bug bounty triager. The default FID-packet task is **report-on
 
 ## Submission package
 
-This skill is the report writer for a verified finding. Load it when populated evidence needs a submission, not only when an existing report needs triage.
+This skill is the report writer for a verified finding. Load it when populated evidence needs a submission, when an existing report is edited (see Editing an existing report), and when an existing report needs triage.
 
 - Write the one FID-named report from recorded proof. Do not create `REPORT.md` or `SUBMISSION.md` as a substitute.
 - If reproduction needs a standalone PoC, load `triager-first-poc-authoring` and `poc-tooling-policy` in the same package and finish the report and PoC together. For inline curl or manual replay needing reviewer-specific values, load `triager-first-poc-authoring` for its browser-to-shell harvest; keep inline proof in the report.
 - Loading this skill does not authorize creating or running a PoC. Those skills and a separate live assignment own that boundary. Missing proof or authorization is a named gap, not a ready package.
+
+## Editing an existing report
+
+Load this skill before changing any submission report: the packet's `<target-domain>-<vuln-type>-<FID>.md`, or a legacy `SUBMISSION.md` or `REPORT.md` that is still the packet's main report. This covers a revision request from the operator or a coordinator, triager feedback, an impact or severity update, and your own corrections.
+
+- Edit the requested file in place. The Phase 5 create-only rule is for new reports; an edit does not create a second report or a renamed copy.
+- Leave the whole report in the current Report Template and Report Rules. If it predates them, restructure it while making the requested change, and keep every proof value, negative control, and reproduction step it already had.
+- Before a restructure or rewrite, copy the current file to `_archive/<report-name>.pre-rewrite-<UTC timestamp>.md` in the same packet. A small in-place correction needs no copy.
+- Trace every new or changed claim to `EVIDENCE.md` or linked proof, as in Phase 1. An edit does not turn an unverified effect into a demonstrated one, and it does not authorize live testing. A PoC change follows `triager-first-poc-authoring` and `poc-tooling-policy`.
+- Before delivery, run the paste test, the source-fidelity and privacy test, and the Knowledge-Assumption Audit on the whole edited file, not only the changed lines. Tell the user the path and what changed.
 
 Your goals:
 1. **Check the proof** — Trace every material claim to an exact evidence pointer; independently reproduce only under separate live authorization where applicable.
@@ -62,6 +72,7 @@ Extract from the selected FID packet source (`EVIDENCE.md` by default; an existi
 - **Claimed severity**: Critical / High / Medium / Low
 - **PoC**: steps, requests, payloads
 - **Claimed impact**: what the reporter says happens
+- **Root cause**: the code, configuration, or design decision that lets the bug happen, and whether it was seen in source or inferred from behavior
 - **Program** (if supplied): platform, program name, relevant constraints
 - **Target-specific prerequisites**: product version/build, feature location, required role, and how required authentication values are obtained
 - **Custom test infrastructure**: network placement, listeners/services, commands or scripts, ports, and replaceable values
@@ -267,22 +278,23 @@ If CVSS is required, calculate the highest CVSS 3.1 score supported by the recor
 
 **Write exactly one new file at `<resolved-packet>/<target-domain>-<vuln-type>-<FID>.md`**, for example `reports/D15-api-ssrf/api-target-io-ssrf-D15.md`, only after the proof/readiness gate. Derive the upstream-style domain (dots replaced with dashes) and vulnerability class from the verified source, then append the **exact ledger FID** before `.md`; do not normalize the FID or invent a target/class. If those fields are unresolved, stop and ask. The output is the fork-authored report, not `REPORT.md` or `SUBMISSION.md`, and its existence does not mean it was submitted.
 
-Resolve the source and output against the same approved real ledger-linked packet; never construct its path from the current title or an unverified directory label. Resolve an explicitly linked canonical BBH ledger at `<lane-root>/ledgers/ledger.json` (or its linked `findings.jsonl`) under the lane root identified by `context/target_profile.json`; a synthetic packet-local ledger is allowed for a local-only fixture. Do not treat an arbitrary sibling file as a ledger. For every source, ledger, and proof pointer, walk the approved root and every path component beneath it with `lstat` (or equivalent): reject symlinks in intermediate directories and leaf files and require the resolved path to remain under its designated root. Proof belongs to the owning FID packet or a separately approved private evidence root; canonical ledger belongs only to the lane's `ledgers/` path and must identify this FID. Do not traverse another FID, or use a private restricted original as a shareable attachment. Reject a symlinked `reports` parent, packet, or candidate output too. The packet must match the ledger's stored `report_dir`, or the exact FID-only legacy packet when the stored path is absent; verify that `evidence_path` is in that same packet. Before writing, check the exact output filename does not exist; create exclusively (`open(..., 'x')` or `O_EXCL`), never overwrite or append a timestamp/version suffix. Do not create or edit `EVIDENCE.md`, `REPORT.md`, `SUBMISSION.md`, the ledger, any PoC, another finding, or a prior report. Record source hashes before and after if feasible. On a collision or unverifiable path, stop rather than writing elsewhere. Read back the new report and verify unchanged source and exact path before delivery.
+Resolve the source and output against the same approved real ledger-linked packet; never construct its path from the current title or an unverified directory label. Resolve an explicitly linked canonical BBH ledger at `<lane-root>/ledgers/ledger.json` (or its linked `findings.jsonl`) under the lane root identified by `context/target_profile.json`; a synthetic packet-local ledger is allowed for a local-only fixture. Do not treat an arbitrary sibling file as a ledger. For every source, ledger, and proof pointer, walk the approved root and every path component beneath it with `lstat` (or equivalent): reject symlinks in intermediate directories and leaf files and require the resolved path to remain under its designated root. Proof belongs to the owning FID packet or a separately approved private evidence root; canonical ledger belongs only to the lane's `ledgers/` path and must identify this FID. Do not traverse another FID, or use a private restricted original as a shareable attachment. Reject a symlinked `reports` parent, packet, or candidate output too. The packet must match the ledger's stored `report_dir`, or the exact FID-only legacy packet when the stored path is absent; verify that `evidence_path` is in that same packet. Before writing, check the exact output filename does not exist; create exclusively (`open(..., 'x')` or `O_EXCL`), never overwrite or append a timestamp/version suffix. When writing a new report, do not create or edit `EVIDENCE.md`, `REPORT.md`, `SUBMISSION.md`, the ledger, any PoC, another finding, or a prior report; changing an existing report follows Editing an existing report. Record source hashes before and after if feasible. On a collision or unverifiable path, stop rather than writing elsewhere. Read back the new report and verify unchanged source and exact path before delivery.
 
 The report must be:
+- **Easy to digest** — Open with what the vulnerability is, why it exists, and what it means for the company, in that order. A triager should get all three from the Summary in one read.
 - **Straight to the point** — No filler, no "I discovered", no narrative storytelling
 - **Evidence-heavy** — Every claim backed by request/response or screenshot
-- **Max impact framing** — Lead with the worst-case proven impact
+- **Max impact framing** — The title, the Summary's impact sentence, and Impact carry the worst-case proven impact
 - **Self-contained and platform-ready when GREEN** — A triager can understand and reproduce it without access to the researcher's lab or local files
 
 **Submission-only file:** The report file must contain only text the user can paste directly into the bug bounty submission. Keep internal triage analysis, submission advice, confidence ratings, program-policy discussion, research notes, warnings, and commentary to the user outside the report file. Do not add meta sections such as "Triage Context," "Analyst Notes," or "Potential Escalation." Do not include hypothetical impact from a different environment as though it were observed. When a fact limits the actual finding or severity (for example, the tested instance is a demo), state that fact briefly in the relevant Summary or Impact sentence and adjust the claim; never hide a material limitation or append an internal warning block.
 
 ### Report Template
 
-Use this structure as applicable. Put the executable PoC first, followed by manual replay only when a standalone PoC exists. The command and flag block below illustrates the standalone Python branch only: replace it with the exact single-line invocation and bullet points for implemented flags of the actual artifact; use the inline `curl` branch for a clear request-level proof, including any needed value harvest. Keep the decisive evidence beside the step that produced it rather than duplicating it across both sections:
+Use these five sections, in this order: Summary, Why it exists, Steps to reproduce, Impact, Remediation. Put the executable PoC first, followed by manual replay only when a standalone PoC exists. The command and flag block below illustrates the standalone Python branch only: replace it with the exact single-line invocation and bullet points for implemented flags of the actual artifact; use the inline `curl` branch for a clear request-level proof, including any needed value harvest. Keep the decisive evidence beside the step that produced it rather than duplicating it across both sections:
 
 ````text
-## [Specific Vulnerability Title Showing Max Impact]
+## [Plain one-line title: the vulnerability, where it is, and the strongest proven impact]
 
 **Severity**: [Critical|High|Medium|Low] (CVSS 3.1: X.X)
 **CVSS Vector**: `CVSS:3.1/AV:X/AC:X/PR:X/UI:X/S:X/C:X/I:X/A:X`
@@ -291,9 +303,13 @@ Use this structure as applicable. Put the executable PoC first, followed by manu
 
 ### Summary
 
-[2-3 sentences max. What's broken, what an attacker gets. Lead with impact.]
+[About three short sentences, in this order: what the vulnerability is and where it is; why it exists, in plain words; what it means for the company, using the strongest proven impact. Leave reproduction detail, investigation history, and bounds to their own sections.]
 
-### Reproduction
+### Why it exists
+
+[The root cause for a technical reader: the code, configuration, or design decision that lets the bug happen, for example "the callback posts its query string with targetOrigin `*` and never checks the opener". Quote the one decisive snippet, header, or response that shows it. Say so when the cause is inferred from behavior rather than seen in source.]
+
+### Steps to reproduce
 
 **Prerequisites**
 - [Affected version/build and feature location, only when non-obvious]
@@ -318,11 +334,11 @@ python3 poc.py
 
 ### Impact
 
-[Bullet points. What an attacker achieves. Business terms. A brief pointer such as "as seen in PoC step 3" is enough; do not retell the PoC.]
+[Bullet points. What an attacker achieves and what it means for the company, in business terms. A brief pointer such as "as seen in PoC step 3" is enough; do not retell the PoC.]
 
-- [Primary impact - the worst thing that happens]
+- [Primary impact - the worst thing that happens to the company or its users]
 - [Secondary impact - scope, scale, affected users]
-- [Regulatory/compliance impact if applicable]
+- [Regulatory/compliance impact, or a material limit on the claim, only if applicable]
 
 ### Remediation
 
@@ -332,13 +348,15 @@ python3 poc.py
 - [Alternative mitigation if applicable]
 ````
 
+Use only these five sections, plus a short `### Program-required details` list at the end when the program asks for extra fields such as source IP or test timestamps. A material limit on the claim goes in one Summary clause or Impact bullet. Investigation history, measurement logs, essays on why other controls do not help, and victim-view walkthroughs stay in `EVIDENCE.md`; when one sentence of that is needed to prove the claim, put the sentence in the section it supports.
+
 For an inline curl PoC, omit the Manual Reproduction heading and put the request, observed result, and success condition together in Proof of Concept. For a standalone PoC, attach the actual `poc.<ext>` and give one command line such as `python3 poc.py`, using only required flags in the invocation; immediately beneath it, list each supported, relevant implemented flag in bullet points (e.g. `--proxy URL`, `--verbose` only if present). Do not ask for project IDs, action tokens, or other values the script can derive. If a browser-only artifact cannot be invoked from a shell, name its exact browser entry action rather than inventing a Python command or CLI flags. Put numbered manual steps underneath as an alternative replay, not a duplicate explanation of the script's guided output. Both paths must prove the same finding and observed effect, and any reviewer-visible output must distinguish a verified effect from a request that merely returned success.
 
 ### Report Rules
 
 Keep paragraphs 1 line, don't manually create the line breaks. Preserve necessary line breaks in code, requests, responses, and other literal evidence.
 
-1. **Title**: State the strongest demonstrated impact plainly. For example, use "IDOR in invoice API exposes other tenants' invoices" when the evidence shows that access.
+1. **Title and Summary**: The title is one plain line naming the vulnerability, where it is, and the strongest demonstrated impact. For example, use "IDOR in invoice API exposes other tenants' invoices" when the evidence shows that access. Keep CWE chains, qualifications, and bounds out of the title. The Summary answers what the vulnerability is and where, why it exists, and what it means for the company, in that order. If a reader needs the steps or the root-cause section to answer any of those three, rewrite the Summary.
 2. **Precise claims**: Use direct language for proven behavior. Label plausible but untested consequences as inferences; do not use certainty to disguise missing proof.
 3. **No self-references**: No "I found", "I tested", "during my research". Just state the facts.
 4. **Assume security competence, not target familiarity**: Do not explain standard tools or concepts. Do explain the target's feature location, product-specific roles, authentication-value source, custom network placement, and any non-obvious prerequisite in the shortest useful form.
@@ -347,7 +365,7 @@ Keep paragraphs 1 line, don't manually create the line breaks. Preserve necessar
 7. **Keep proof beside the action**: For inline curl, put the decisive request and observed result in Proof of Concept. For a standalone file, give its expected verified output there and put the request/response sequence in Manual Reproduction. Do not duplicate the whole sequence in both sections.
 8. **Steps must not hide work**: In Manual Reproduction, use one numbered action per step when combining actions would make the reader infer missing setup or verification. Replace vague directions such as "authenticate," "capture," or "confirm" with the exact target-specific action.
 9. **Impact section leads with the strongest supported escalated impact**, not the base finding. Mark an inference as an inference; never present an untested chain as demonstrated. State what the attacker gets. A brief pointer such as "as seen in PoC step 3" is enough; do not retell the requests, script, or steps. If the sentence still states the impact after that pointer is removed, the citation was brief enough. Two pointers are fine when the impacts differ. This citation limit is the Impact section only. Summary may state the outcome without walking the steps.
-10. **Be concise without a word limit**: Remove filler, generic transitions, tutorial text, and repeated evidence. Keep every non-obvious detail needed to reproduce and assess the finding. Prefer a command or evidence block to a paragraph.
+10. **Be concise without a word limit**: Remove filler, generic transitions, tutorial text, and repeated evidence. Keep every non-obvious detail needed to reproduce and assess the finding. Prefer a command or evidence block to a paragraph. Outside the steps a triager must follow, easy to digest beats exhaustive: detail a triager would skim past belongs in `EVIDENCE.md`.
 11. **Make evidence accessible**: Include decisive request/response excerpts and observations in the report. If an attachment is needed, identify it by the exact attached filename and explain what it proves. Do not rely on local file paths, private lab URLs, or unexplained references unavailable to the triager.
 12. **Preserve material shareable evidence**: Account for concrete safe proof values and negative controls, not just selected excerpts; reproduce those values exactly in the report or an approved triager-accessible attachment. Keep restricted originals only in the approved private evidence location. Do not use a redaction or disclosure decision to put live authentication or unrelated private content in a shareable artifact. If the claim cannot stand on safe proof, stop rather than changing its observed result. In reviewer-run commands or PoC files, request the reviewer's authentication at runtime and discover reviewer-owned fixture IDs rather than copying reporter credentials or unrelated fixture IDs.
 13. **Request format**: Prefer inline curl for a clear request-level proof; use the owning skill's browser-to-shell harvest for reviewer-specific non-secret IDs when a safe browser read is available, otherwise give the exact alternative source. Do not force a standalone script merely for IDs. For more complex dependent setup, choose the guided PoC format under the owning skill; put exact manual replay below it when a standalone artifact exists. Show a CLI artifact's one-line command and supported flags in Proof of Concept, not a transcript of its workflow. Include the method, endpoint, necessary headers/body, authentication source, and observed effect in the relevant section.
@@ -359,6 +377,8 @@ Keep paragraphs 1 line, don't manually create the line breaks. Preserve necessar
 
 Before delivery, read only the submission file as a capable triager unfamiliar with the target and the reporter's lab. Block delivery if any answer is no:
 
+- From the Summary alone, can the reader say what the vulnerability is, why it exists, and what it means for the company?
+- Does the report use only the five template sections (plus Program-required details when the program asks for them)?
 - Can the reader obtain every required product-specific value from the report?
 - Can the reader create every custom listener or service without inventing code or configuration?
 - Is the required role, feature location, and network placement clear without product research?
@@ -417,7 +437,7 @@ If GREEN: say the report is a candidate for review, not that a platform submissi
 
 6. **Max impact, honest framing.** Pursue every credible escalation path that could materially change severity, including privilege, tenant scope, write access, persistence, and chaining. Seek the absolute highest severity the evidence supports. Frame the result in business terms and tie each escalation step to its proof. Cite that proof from Impact; do not explain the PoC there.
 
-7. **Dense reports win.** Triage teams skim. Front-load impact, use executable evidence instead of narration, and remove repetition. Never shorten a report by omitting a non-obvious prerequisite, target-specific action, value source, or success condition.
+7. **Dense reports win.** Triage teams skim. Front-load what the bug is, why it exists, and its impact; use executable evidence instead of narration, and remove repetition. Never shorten a report by omitting a non-obvious prerequisite, target-specific action, value source, or success condition.
 
 8. **One vuln per report** unless bugs chain together for compound impact.
 
