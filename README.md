@@ -39,7 +39,7 @@ git clone https://github.com/ghostonbutterbread/bunny-report-and-triage.git ~/.a
 
 ## Supporting skills and CLIs
 
-The full live-validation workflow uses the `chromium-test` skill for the provisioned Chromium browser and the `mail` skill for verification messages in approved owned mailboxes. Select account identities under `email-access-policy`; `mail` does not create disposable inboxes. Inline `curl` needing reviewer-specific values uses `triager-first-poc-authoring` for browser-to-shell harvest; it still needs authorized effect validation and reviewer-supplied authentication. A standalone PoC requires `triager-first-poc-authoring` and `poc-tooling-policy`; the fork does not substitute its own standalone authoring guidance when those skills are unavailable.
+The full live-validation workflow uses the `chromium-test` skill for the provisioned Chromium browser and the `mail` skill for verification messages in approved owned mailboxes. Select account identities under `email-access-policy`; `mail` does not create disposable inboxes. Any PoC the skill's user creates or revises, from a standalone script to a fixed inline `curl`, requires `triager-first-poc-authoring` and `poc-tooling-policy`; it still needs authorized effect validation and reviewer-supplied authentication. The fork does not substitute its own PoC authoring guidance when those skills are unavailable.
 
 ## Usage
 

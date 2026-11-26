@@ -190,15 +190,20 @@ class SkillContract(unittest.TestCase):
 
     def test_delegates_poc_authoring_and_requires_final_e2e_run(self):
         for phrase in (
-            "For a standalone PoC, MUST load `triager-first-poc-authoring`",
-            "Inline `curl` needing reviewer-specific values also loads `triager-first-poc-authoring`",
+            "Every PoC you create or revise MUST load `triager-first-poc-authoring` and `poc-tooling-policy` first",
+            "even a fixed request with no reviewer-specific values",
             "separate `poc.<ext>`", "authorized final-artifact effect verification",
             "not ready", "JSON Cookie", "If the required authoring skill is unavailable",
         ):
             with self.subTest(phrase=phrase):
                 self.assertTrue(phrase in self.skill, f"Missing: {phrase}")
-        self.assertNotIn("including inline `curl`, MUST load", self.skill)
-        self.assertIn("Inline `curl` needing reviewer-specific values uses `triager-first-poc-authoring`", self.readme)
+        self.assertNotIn("does not need it", self.skill)
+        self.assertNotIn("for a standalone PoC, `triager-first-poc-authoring`", self.skill)
+        package = self.skill.split("## Submission package", 1)[1].split("## Editing an existing report", 1)[0]
+        self.assertIn("Any PoC in the package, including an inline `curl`", package)
+        reply = self.skill.split("## Follow-ups and program comments", 1)[1].split("## Full report workflow", 1)[0]
+        self.assertIn("including a short `curl`, MUST load `triager-first-poc-authoring`", reply)
+        self.assertIn("from a standalone script to a fixed inline `curl`, requires `triager-first-poc-authoring`", self.readme)
 
     def test_submission_format_has_bullet_prerequisites_and_command_flag_bullets(self):
         report_template = self.skill.split("### Report Template", 1)[1].split("### Report Rules", 1)[0]
