@@ -63,7 +63,7 @@ reports/D15-api-idor/example-com-idor-D15.md
 
 A new report never overwrites a previous report, edits the source, ledger, PoC, or canonical files, or is written from a pending scaffold. Internal triage commentary stays outside the report file.
 
-The report has five sections: **Summary**, **Why it exists**, **Steps to reproduce**, **Impact**, and **Remediation**. The Summary says, in about three short sentences, what the vulnerability is and where, why it exists, and what it means for the company. Why it exists gives the root cause for a technical reader. Steps to reproduce gives the triager everything needed to reproduce it. A short Program-required details list is added only when the program asks for extra fields. Proof values and negative controls stay in the report; narrative that is not proof, such as investigation history, stays in `EVIDENCE.md`.
+The report has five sections: **Summary**, **Why it exists**, **Steps to reproduce**, **Impact**, and **Remediation**. The report gives triage what they need to reproduce and fix the bug, and no more. The Summary is three sentences, one each for what the bug is, how it happens, and the impact (what the attacker gets). Why it exists gives the root cause for a technical reader. Steps to reproduce must still let the triager reproduce it. A short Program-required details list is added only when the program asks for extra fields. Proof values and negative controls stay in the report; narrative that is not proof, such as investigation history, stays in `EVIDENCE.md`.
 
 To edit an existing report, load the skill first and edit that file in place; it covers reports named in the request or delivered in the task, not other reports an agent happens to see. The edited report must follow the current template and keep every proof value and negative control; a restructure, or any change to a submitted report, first copies the old text to `_archive/<report-name>.pre-rewrite-<UTC timestamp>.md` in the same packet. Triager feedback on a submitted report is answered as a follow-up.
 
@@ -72,7 +72,12 @@ Keep each authored paragraph on one source line without manually wrapping it; pr
 
 ## Repository contents
 
-- `SKILL.md` — skill metadata, workflow, validation gates, escalation guidance, and report format
+- `SKILL.md` — skill metadata, mode selection, and the complete new-report path: intake, source fidelity, PoC rules, readiness gates, severity, report template and rules, and the triage decision
+- `references/triage-replies.md` — triager follow-ups, program comments, duplicate or N/A disputes, and retest replies
+- `references/editing-existing-report.md` — changing an existing submission report
+- `references/live-validation.md` — separately authorized live validation and live escalation
+- `references/escalation-paths.md` — escalation prompts by vulnerability class and chaining, loaded in Phase 4
+- `tests/test_skill_contract.py` — static contract checks (`python3 -m unittest discover -s tests`)
 - `LICENSE` — MIT License
 
 ## License

@@ -11,15 +11,24 @@ class SkillContract(unittest.TestCase):
     def setUpClass(cls):
         cls.skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
         cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        cls.refs = {
+            path.name: path.read_text(encoding="utf-8")
+            for path in sorted((ROOT / "references").glob("*.md"))
+        }
+        cls.replies = cls.refs["triage-replies.md"]
+        cls.editing = cls.refs["editing-existing-report.md"]
+        cls.live = cls.refs["live-validation.md"]
+        cls.escalation = cls.refs["escalation-paths.md"]
+        cls.poc = cls.skill.split("## POC RULES", 1)[1].split("## PHASE 3:", 1)[0]
 
     def test_followup_route_keeps_style_proof_and_boundaries(self):
         description = self.skill.split("description:", 1)[1].split("\n", 1)[0]
         self.assertIn("follow-ups", description)
         self.assertIn("reports", description)
         self.assertIn("comments", description)
-        reply = self.skill.split("## Follow-ups and program comments", 1)[1].split("## Full report workflow", 1)[0]
+        reply = self.replies
         for phrase in (
-            "actual question", "read the relevant exchange", "identify missing context",
+            "actual question", "Read the relevant exchange", "identify missing context",
             "Before delivery, reread the reply", "whether it is a draft or was actually posted",
             "my report", "this report", "not by its report ID",
             "one source line", "no em dashes", "Preserve literal shareable", "mask sensitive fields",
@@ -30,7 +39,8 @@ class SkillContract(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, reply)
-        self.assertIn("## Submission package", self.skill)
+        self.assertIn("load `references/triage-replies.md` before drafting", self.skill)
+        self.assertIn("duplicate or N/A dispute, or retest request", self.skill)
         self.assertIn("PHASE 1: INTAKE", self.skill)
 
     def test_report_style_and_xss_attribution(self):
@@ -56,12 +66,14 @@ class SkillContract(unittest.TestCase):
             "PHASE 5: GENERATE SUBMISSION REPORT", "PHASE 6: TRIAGE DECISION",
             "Skip Phase 2 entirely in report-only mode",
             "separate assignment must explicitly authorize live testing",
-            "If the PoC fails:", "STOP before creating the FID-named output",
+            "STOP before creating the FID-named output",
             "Decisive cited prior proof", "reason about the maximum defensible impact",
             "do not test a chain live", "Knowledge-Assumption Audit",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.skill)
+        self.assertIn("If the PoC fails:", self.live)
+        self.assertIn("load `references/live-validation.md` before testing", self.skill)
         self.assertNotIn("do not use an existing report", self.skill)
         self.assertNotIn("trial draft", self.skill.lower())
 
@@ -76,7 +88,7 @@ class SkillContract(unittest.TestCase):
                 self.assertIn(phrase, self.skill)
 
     def test_triage_decision_includes_evidence_qualified_practical_path(self):
-        phase = self.skill.split("## PHASE 6: TRIAGE DECISION", 1)[1].split("## RULES", 1)[0]
+        phase = self.skill.split("## PHASE 6: TRIAGE DECISION", 1)[1].split("## Related skills", 1)[0]
         template = phase.split("```\nTRIAGE DECISION\n", 1)[1].split("\n```", 1)[0]
         self.assertLess(template.index("Action:"), template.index("Practical Exploitation Path:"))
         self.assertLess(template.index("Practical Exploitation Path:"), template.index("Report:"))
@@ -89,7 +101,7 @@ class SkillContract(unittest.TestCase):
                 self.assertIn(phrase, phase)
 
     def test_duplicate_intelligence_is_local_optional_and_chat_only(self):
-        phase = self.skill.split("## PHASE 6: TRIAGE DECISION", 1)[1].split("## RULES", 1)[0]
+        phase = self.skill.split("## PHASE 6: TRIAGE DECISION", 1)[1].split("## Related skills", 1)[0]
         for phrase in (
             "duplicate-intelligence.md", "Duplicate risk:", "UNKNOWN", "not LOW",
             "source and observation date", "root cause", "not a calculated probability",
@@ -103,17 +115,21 @@ class SkillContract(unittest.TestCase):
 
     def test_only_local_mail_and_chromium_interfaces(self):
         for phrase in ("email-access-policy", "**mail**", "**chromium-test**", "provisioned Chromium browser"):
-            self.assertIn(phrase, self.skill)
-        for obsolete in ("agent-email", "agent-browser", "in-app browser"):
-            self.assertNotIn(obsolete, self.skill)
+            self.assertIn(phrase, self.live)
+        for text in (self.skill, *self.refs.values()):
+            for obsolete in ("agent-email", "agent-browser", "in-app browser"):
+                self.assertNotIn(obsolete, text)
         for role in ("IDOR/BOLA", "Privilege escalation", "Access control", "Auth bugs"):
-            self.assertIn(role, self.skill)
+            self.assertIn(role, self.live)
+        for skill in ("email-access-policy", "`mail`", "`chromium-test`"):
+            self.assertIn(skill, self.skill.split("## Related skills", 1)[1])
 
     def test_report_and_optional_poc_in_ledger_packet(self):
         path = "<resolved-packet>/<target-domain>-<vuln-type>-<FID>.md"
         self.assertIn(path, self.skill)
         self.assertIn("stored `report_dir`", self.skill)
-        self.assertIn("choose the smallest reviewer-facing PoC", self.skill)
+        self.assertIn("choose the reviewer-facing format that reproduces the validated effect with the least reviewer setup", self.poc)
+        self.assertNotIn("smallest", self.skill)
         self.assertIn("alongside the report in the ledger-resolved finding packet", self.skill)
         self.assertIn("Optional screenshots and supporting artifacts belong in `evidence/`", self.readme)
         self.assertNotIn("_meta/", self.skill)
@@ -143,11 +159,11 @@ class SkillContract(unittest.TestCase):
 
     def test_reviewer_runtime_inputs_do_not_embed_reporter_session(self):
         for phrase in (
-            "reviewer-run input exception", "reviewer's Cookie header",
-            "reporter's live session Cookie", "reviewer-owned fixture IDs",
+            "reviewer-run input exception", "reviewer's cookie header",
+            "reporter's live session cookie", "reviewer-owned fixture ids",
         ):
             with self.subTest(phrase=phrase):
-                self.assertTrue(phrase in self.skill, f"Missing: {phrase}")
+                self.assertTrue(phrase in self.skill.lower(), f"Missing: {phrase}")
 
     def test_source_fidelity_checks_all_material_proof_and_stops_for_secrets(self):
         for phrase in (
@@ -183,10 +199,10 @@ class SkillContract(unittest.TestCase):
 
     def test_readiness_checks_final_reviewer_artifact(self):
         for phrase in (
-            "inspect the finished PoC's setup, requests, output, and failure paths",
+            "Inspect the finished PoC's setup, requests, output, and failure paths",
             "Do not execute it in report-only mode",
         ):
-            self.assertTrue(phrase in self.skill, f"Missing: {phrase}")
+            self.assertTrue(phrase in self.poc, f"Missing: {phrase}")
 
     def test_delegates_poc_authoring_and_requires_final_e2e_run(self):
         for phrase in (
@@ -206,13 +222,11 @@ class SkillContract(unittest.TestCase):
         self.assertIn("That faithful copy is allowed in report-only mode", self.skill)
         self.assertIn("A new value-harvest snippet is not covered by the recorded run", self.skill)
         self.assertNotIn("neither authors nor executes a PoC", self.readme)
-        rules = self.skill.split("### Report Rules", 1)[1].split("### Knowledge-Assumption Audit", 1)[0]
-        self.assertIn("In report-only mode, a faithful copy of a recorded request", rules)
-        self.assertIn("be marked unverified with the package kept YELLOW", rules)
-        package = self.skill.split("## Submission package", 1)[1].split("## Editing an existing report", 1)[0]
-        self.assertIn("Any PoC in the package, including an inline `curl`", package)
-        reply = self.skill.split("## Follow-ups and program comments", 1)[1].split("## Full report workflow", 1)[0]
-        self.assertIn("including a short `curl`, MUST load `triager-first-poc-authoring`", reply)
+        self.assertIn("That faithful copy is allowed in report-only mode", self.poc)
+        self.assertIn("marked unverified with the package kept YELLOW", self.poc)
+        required = self.skill.split("## Required on every new report", 1)[1].split("## Report-only boundary", 1)[0]
+        self.assertIn("any PoC, inline `curl` included, load `triager-first-poc-authoring` and `poc-tooling-policy`", required)
+        self.assertIn("including a short `curl`, MUST load `triager-first-poc-authoring`", self.replies)
         self.assertIn("from a standalone script to a fixed inline `curl`, requires `triager-first-poc-authoring`", self.readme)
 
     def test_submission_format_has_bullet_prerequisites_and_command_flag_bullets(self):
@@ -297,8 +311,10 @@ class SkillContract(unittest.TestCase):
             ["### Summary", "### Why it exists", "### Steps to reproduce", "### Impact", "### Remediation"],
         )
         summary = template.split("### Summary", 1)[1].split("### Why it exists", 1)[0]
-        order = [summary.index(p) for p in ("what the vulnerability is", "why it exists", "what it means for the company")]
+        self.assertIn("Three sentences, one each", summary)
+        order = [summary.index(p) for p in ("what the bug is", "how it happens", "what the attacker gets")]
         self.assertEqual(order, sorted(order))
+        self.assertNotIn("what it means for the company", summary)
         self.assertNotIn("Lead with impact", summary)
         self.assertIn("root cause", template.split("### Why it exists", 1)[1].split("### Steps to reproduce", 1)[0])
         section = self.skill.split("### Report Template", 1)[1].split("### Report Rules", 1)[0]
@@ -312,19 +328,25 @@ class SkillContract(unittest.TestCase):
         self.assertNotIn("bounds to their own sections", summary)
         self.assertIn("a material limit on the claim may take one clause", summary)
         self.assertIn("never invent source details", template)
-        self.assertIn("Proof values and negative controls stay in the report (Rule 12)", section)
-        self.assertIn("proof values and negative controls stay in the report under Rule 12", self.skill)
+        self.assertIn("Proof values and negative controls stay in the report (Source Fidelity)", section)
+        audience = self.skill.split("## REPORT AUDIENCE AND INFORMATION DENSITY", 1)[1].split("$ARGUMENTS", 1)[0]
+        self.assertIn("belongs in `EVIDENCE.md`", audience)
         self.assertIn("In Steps to reproduce, use short numbered steps", self.skill)
-        self.assertIn("Front-load what the bug is, why it exists, and its impact", self.skill)
+        rules = self.skill.split("### Report Rules", 1)[1].split("### Knowledge-Assumption Audit", 1)[0]
+        self.assertIn("one each: what the bug is (and where), how it happens, and the impact (what the attacker gets)", rules)
+        self.assertIn("what the bug is, how it happens", audit)
+        self.assertIn("what the attacker gets", audit)
         self.assertIn("five sections", self.readme)
 
     def test_edits_route_through_skill_and_keep_template(self):
         description = self.skill.split("description:", 1)[1].split("\n", 1)[0]
         self.assertIn("edit", description)
         self.assertLessEqual(len(description.strip().strip('"')), 60)
-        edit = self.skill.split("## Editing an existing report", 1)[1].split("Your goals:", 1)[0]
+        self.assertIn("load `references/editing-existing-report.md` before editing", self.skill)
+        self.assertIn("including an impact or severity update", self.skill)
+        edit = self.editing
         for phrase in (
-            "Load this skill before changing any submission report",
+            "Load this before changing any submission report",
             "legacy `SUBMISSION.md` or `REPORT.md`",
             "a report named in the current request", "Do not restructure other reports you come across",
             "Triager feedback on a submitted report is answered under Follow-ups",
@@ -341,8 +363,85 @@ class SkillContract(unittest.TestCase):
                 self.assertIn(phrase.lower(), edit.lower())
         phase5 = self.skill.split("## PHASE 5", 1)[1].split("### Report Template", 1)[0]
         self.assertIn("When writing a new report, do not create or edit", phase5)
-        self.assertIn("changing an existing report follows Editing an existing report", phase5)
+        self.assertIn("changing an existing report follows `references/editing-existing-report.md`", phase5)
         self.assertIn("To edit an existing report, load the skill first", self.readme)
+
+    def test_frontmatter_parses_with_discovery_budget(self):
+        self.assertTrue(self.skill.startswith("---\n"))
+        raw = self.skill.split("---\n", 2)[1]
+        try:
+            import yaml
+        except ImportError:  # pragma: no cover - fallback when PyYAML is absent
+            meta = dict(line.split(": ", 1) for line in raw.strip().splitlines())
+            meta = {k: v.strip().strip('"') for k, v in meta.items()}
+        else:
+            meta = yaml.safe_load(raw)
+        self.assertEqual(meta["name"], "bunny-report-and-triage")
+        self.assertLessEqual(len(meta["description"]), 60)
+        self.assertTrue(meta["description"].startswith("Use to write or edit reports"))
+        for key in ("argument-hint", "allowed-tools"):
+            self.assertIn(key, meta)
+
+    def test_reference_links_resolve_and_each_has_a_load_trigger(self):
+        import re
+        link = re.compile(r"`(references/[a-z0-9._-]+\.md)`")
+        linked = set()
+        for name, text in (("SKILL.md", self.skill), *self.refs.items()):
+            for target in link.findall(text):
+                with self.subTest(source=name, target=target):
+                    self.assertTrue((ROOT / target).is_file(), f"{name} links missing {target}")
+                linked.add(target)
+        for name in self.refs:
+            target = f"references/{name}"
+            with self.subTest(reference=target):
+                trigger = [line for line in self.skill.splitlines() if target in line and "load" in line.lower()]
+                self.assertTrue(trigger, f"SKILL.md has no load trigger for {target}")
+
+    def test_no_machine_specific_paths(self):
+        for name, text in (("SKILL.md", self.skill), ("README.md", self.readme), *self.refs.items()):
+            for bad in ("/home/", "/Users/"):
+                with self.subTest(file=name, path=bad):
+                    self.assertNotIn(bad, text)
+
+    def test_new_report_path_stays_in_skill(self):
+        for phrase in (
+            "````text\n", "### Report Rules", "### Knowledge-Assumption Audit", "## POC RULES",
+            "## SOURCE FIDELITY", "### Reproduction-Completeness Gate", "### Auto-Reject",
+            "Duplicate risk:", "Severity:    [Original]", "### CVSS Rescoring",
+            "triager-first-poc-authoring", "poc-tooling-policy",
+            "<resolved-packet>/<target-domain>-<vuln-type>-<FID>.md",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.skill)
+        for name, text in self.refs.items():
+            with self.subTest(reference=name):
+                self.assertNotIn("````text", text)
+                self.assertNotIn("### Report Rules", text)
+
+    def test_mode_material_stays_out_of_new_report_path(self):
+        for phrase in (
+            "_archive/", '"my report"', "If the PoC fails:", "Create the accounts you need",
+            "**IDOR / BOLA**", "Race condition + Financial endpoint",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, self.skill)
+        self.assertIn("Race condition + Financial endpoint", self.escalation)
+        self.assertIn("load `references/escalation-paths.md`", self.skill.split("## PHASE 4:", 1)[1].split("## PHASE 5:", 1)[0])
+
+    def test_reproduce_and_fix_principle_replaces_priority_over_brevity(self):
+        self.assertIn("Give triage what they need to reproduce and fix it, and no more.", self.skill)
+        self.assertIn("Steps must still let triage reproduce the bug", self.skill)
+        for name, text in (("SKILL.md", self.skill), ("README.md", self.readme), *self.refs.items()):
+            with self.subTest(file=name):
+                self.assertNotIn("priority over brevity", text)
+
+    def test_related_skills_footer_uses_conditional_edges(self):
+        footer = self.skill.split("## Related skills", 1)[1]
+        bullets = [line for line in footer.splitlines() if line.startswith("- ")]
+        self.assertTrue(bullets)
+        for line in bullets:
+            with self.subTest(line=line):
+                self.assertTrue(line.startswith("- If "), line)
 
 
 if __name__ == "__main__":
