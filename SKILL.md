@@ -20,7 +20,7 @@ allowed-tools: [Read, Glob, Grep, Bash, Write, Edit, Agent, WebFetch, WebSearch]
 |---|---|
 | New report from a verified FID packet | Nothing else: this file holds the whole path. Phase 4 loads `references/escalation-paths.md`. |
 | Reply to a triager follow-up, program comment, duplicate or N/A dispute, or retest request | When replying to a triager or program, load `references/triage-replies.md` before drafting. |
-| Change an existing submission report, including an impact or severity update | When changing an existing report, load `references/editing-existing-report.md` before editing. |
+| Change an existing submission report, including an impact or severity update | When changing an existing report, load `references/editing-existing-report.md` before editing. If the change follows a newly proven higher impact, load `impact-reframe` first so its PoC and report update together. |
 | A separate assignment explicitly authorizes live validation or live escalation | When live testing is separately authorized, load `references/live-validation.md` before testing. |
 
 ## Required on every new report
