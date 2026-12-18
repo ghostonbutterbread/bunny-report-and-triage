@@ -19,6 +19,7 @@ allowed-tools: [Read, Glob, Grep, Bash, Write, Edit, Agent, WebFetch, WebSearch]
 | Task | Load before you start |
 |---|---|
 | New report from a verified FID packet | Nothing else: this file holds the whole path. Phase 4 loads `references/escalation-paths.md`. |
+| Initial Board-visible starter after ledger/FID capture (before a submission-ready report) | Nothing else: read the Starter mode section below; it is not the Phase 5 report. |
 | Reply to a triager follow-up, program comment, duplicate or N/A dispute, or retest request | When replying to a triager or program, load `references/triage-replies.md` before drafting. |
 | Change an existing submission report, including an impact or severity update | When changing an existing report, load `references/editing-existing-report.md` before editing. If the change follows a newly proven higher impact, load `impact-reframe` first so its PoC and report update together. |
 | A separate assignment explicitly authorizes live validation or live escalation | When live testing is separately authorized, load `references/live-validation.md` before testing. |
@@ -58,6 +59,15 @@ Write for a technically capable security triager who understands HTTP, curl or B
 $ARGUMENTS
 
 ---
+
+## STARTER MODE (PRE-REPORT BOARD ENTRY)
+
+Use this only after the finding has a real ledger FID and its `EVIDENCE.md` is populated with the verified claim and exact proof pointers. It creates the early Bounty Board entry; it is not a submission report and does not relax Phase 3.
+
+- Write exactly one new file `<resolved-packet>/STARTER.md`, create-only. Do not create `REPORT.md`, `SUBMISSION.md`, or the final `<target-domain>-<vuln-type>-<FID>.md` here.
+- Keep it short: FID, one-line title, class/asset, the verified claim, exact evidence-index pointers, impact proven so far (or `impact pending` with named open links), and a clear `Status: starter - not submission-ready` line. Do not put secrets, unapproved private content, new PoC behavior, or live-test claims in it.
+- Do not register `STARTER.md` through `finding_report.py`; it is not `report_path` and never implies submission readiness. Board lists it from the packet until the final FID-named report exists; then the final report becomes the packet's main report and `STARTER.md` stays as a packet file.
+- Return the path and what is still missing for the final report.
 
 ## PHASE 1: INTAKE
 
