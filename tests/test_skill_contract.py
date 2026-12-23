@@ -136,11 +136,17 @@ class SkillContract(unittest.TestCase):
         self.assertIn("Existing `REPORT.md` or `SUBMISSION.md`", self.skill)
         self.assertNotIn("alongside the report under `reports/<FID>/`", self.skill)
 
-    def test_simple_replay_prefers_inline_curl_without_duplicate_manual_section(self):
+    def test_payload_proof_first_and_proof_sections_named_by_claim(self):
         for phrase in (
-            "#### Proof of Concept", "including a single ID",
-            "omit the Manual Reproduction heading", "browser-to-shell harvest",
+            "#### Manual Reproduction", "#### Proof of Concept",
+            "Payload proof first", "do not create a script",
+            "Scripts prove only the steps the payload cannot",
+            "Name each proof section by what it proves",
+            "Python is always attached as `poc.py` and never pasted into the report",
+            "including a single ID", "browser-to-shell harvest",
             "when a safe browser read is available", "otherwise give the exact alternative source",
+            "Do not paste full raw logs",
+            "never put HTML tags such as `<details>` in the report",
         ):
             with self.subTest(phrase=phrase):
                 self.assertTrue(phrase in self.skill, f"Missing: {phrase}")
@@ -236,7 +242,9 @@ class SkillContract(unittest.TestCase):
         self.assertIn("- `--proxy URL`", report_template)
         self.assertIn("implemented flags", report_template)
         self.assertIn("one command line", report_template)
-        self.assertIn("#### Manual Reproduction", report_template)
+        self.assertIn("#### Manual Reproduction - ", report_template)
+        self.assertIn("#### Proof of Concept - ", report_template)
+        self.assertLess(report_template.index("#### Manual Reproduction"), report_template.index("#### Proof of Concept"))
         self.assertIn('as seen in PoC step 3', report_template)
         self.assertIn("do not retell the PoC", report_template)
         self.assertIn("If the sentence still states the impact after that pointer is removed", self.skill)
