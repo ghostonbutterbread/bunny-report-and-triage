@@ -265,11 +265,11 @@ class SkillContract(unittest.TestCase):
         self.assertIn("as short numbered steps", required)
         self.assertNotIn("not a transcript of its workflow", self.skill)
 
-    def test_webhook_callback_is_the_default_and_never_ours(self):
+    def test_proof_shows_most_impact_and_webhook_only_when_data_comes_back(self):
         for phrase in (
-            "Webhook callback by default", "Never put our own webhook URL in the report",
-            "only when nothing can get out", "the reviewer's webhook URL in place of ours",
-            "turning a recorded `alert` into a callback",
+            "Show the path to the most impact", "Webhook when data has to come back",
+            "only when nothing stronger is proven", "show the changed state instead", "Never put our own webhook URL in the report",
+            "the reviewer's webhook URL in place of ours", "turning a recorded `alert` into a payload that takes over",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.poc)
