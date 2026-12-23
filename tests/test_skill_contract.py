@@ -238,7 +238,7 @@ class SkillContract(unittest.TestCase):
     def test_submission_format_has_bullet_prerequisites_and_command_flag_bullets(self):
         report_template = self.skill.split("### Report Template", 1)[1].split("### Report Rules", 1)[0]
         self.assertIn("**Prerequisites**\n- ", report_template)
-        self.assertIn("```bash\npython3 poc.py\n```", report_template)
+        self.assertIn("   ```bash\n   python3 poc.py\n   ```", report_template)
         self.assertIn("- `--proxy URL`", report_template)
         self.assertIn("implemented flags", report_template)
         self.assertIn("one command line", report_template)
@@ -250,6 +250,30 @@ class SkillContract(unittest.TestCase):
         self.assertIn("If the sentence still states the impact after that pointer is removed", self.skill)
         self.assertIn("This citation limit is the Impact section only", self.skill)
         self.assertNotIn("state the proof for each step", self.skill)
+
+    def test_every_proof_section_is_numbered_steps(self):
+        template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
+        steps = template.split("### Steps to reproduce", 1)[1].split("### Impact", 1)[0]
+        manual, automated = steps.split("#### Manual Reproduction - ", 1)[1].split("#### Proof of Concept - ", 1)
+        for name, section in (("manual", manual), ("automated", automated)):
+            with self.subTest(section=name):
+                numbers = [line.split(".", 1)[0] for line in section.splitlines() if line[:1].isdigit()]
+                self.assertGreaterEqual(len(numbers), 3)
+                self.assertEqual(numbers, [str(i) for i in range(1, len(numbers) + 1)])
+        self.assertIn("Numbered steps, manual or automated", self.poc)
+        required = self.skill.split("## Required on every new report", 1)[1].split("## ONE REPORT", 1)[0]
+        self.assertIn("as short numbered steps", required)
+        self.assertNotIn("not a transcript of its workflow", self.skill)
+
+    def test_webhook_callback_is_the_default_and_never_ours(self):
+        for phrase in (
+            "Webhook callback by default", "Never put our own webhook URL in the report",
+            "only when nothing can get out", "the reviewer's webhook URL in place of ours",
+            "turning a recorded `alert` into a callback",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.poc)
+        self.assertIn("their webhook URL, and reviewer-owned fixture IDs", self.skill)
 
     def test_report_and_triage_output_use_hyphens_not_em_dashes(self):
         report_template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
