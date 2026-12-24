@@ -275,6 +275,25 @@ class SkillContract(unittest.TestCase):
                 self.assertIn(phrase, self.poc)
         self.assertIn("their webhook URL, and reviewer-owned fixture IDs", self.skill)
 
+    def test_root_cause_stays_visible_and_the_session_is_a_paste(self):
+        for phrase in (
+            "Keep the root cause in view", "it never replaces seeing the bug", "instead of making one up",
+            "Sign the reviewer in with a paste", "so it never goes in the report",
+            "status code, content type, CORS headers, and the body to paste",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, self.poc)
+        template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
+        for phrase in (
+            "Only what the reviewer has to get or do before step 1", "keep it even when a script does the whole chain",
+            "Paste the JavaScript it prints into the console of a fresh signed-out window",
+            "only if a reviewer would use them",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, template)
+        self.assertNotIn("Omit this section only when the proof is entirely automated", self.skill)
+        self.assertNotIn("list each supported, relevant implemented flag", self.skill)
+
     def test_report_and_triage_output_use_hyphens_not_em_dashes(self):
         report_template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
         decision_template = self.skill.split("```\nTRIAGE DECISION\n", 1)[1].split("\n```", 1)[0]
