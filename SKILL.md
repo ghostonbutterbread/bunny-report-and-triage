@@ -136,6 +136,9 @@ This section owns PoC handling in every mode of this skill. It is an explicit be
 - **Numbered steps, manual or automated.** This is an explicit operator requirement. Every proof section is a numbered list of what the reviewer does, one action per step, straight to the point: run this, paste your webhook, open this link, paste the token back, here's what you should see. An automated PoC gets the list too, so the reader knows what's coming before they run it. Don't bury an action in a paragraph. How the exploit works goes in Why it exists; what the script does inside, run transcripts, and troubleshooting stay in `EVIDENCE.md` unless a step needs them.
 - **Show the path to the most impact.** This is an explicit operator requirement. The proof walks from the bug to the strongest effect this FID has proven, and shows what matters to triage. For XSS, script running is the start: show the account change, the takeover, or the data it gets. A quick `alert(document.domain)` is fine as the Manual Reproduction check that script runs; it's the main proof only when nothing stronger is proven.
 - **Webhook when data has to come back.** If the attacker needs data sent out to use it or to show it was taken, such as a token or PII, prove it with a hit on the reviewer's webhook and say what should land there. If the payload does the damage itself, show the changed state instead. Never put our own webhook URL in the report. `triager-first-poc-authoring` owns how.
+- **Manual steps, a PoC, or both.** This is an explicit operator requirement. Ask: can someone see the bug in two or three steps, with just a browser or one `curl`?
+  - **Yes:** write those steps as Manual Reproduction. LFI shows the file, SSRF shows an internal host answering or a hit on the webhook, XSS shows the alert. If the full impact takes more steps than that, automate it in Proof of Concept.
+  - **No:** leave Manual Reproduction out. When the bug needs a server, timing, or a long chain, doing it by hand is the hard part, so the PoC is the walk-through. It prints each step as it runs, with the request, the answer, and a `curl`, so triage can take it one step at a time or watch it through `--proxy`.
 - **Payload proof first.** When a URL, pasted payload, or attached file proves the claim by itself, show that literal and do not create a script. Put the payload, the exact place to open, paste, or submit it, and what they should see (the changed state, the webhook hit, or the visible result) in Manual Reproduction.
 - **Scripts prove only the steps the payload cannot.** When the proof needs encoding, browser-session requests, a request/response comparison, stored-state seeding, or escalation, choose the artifact using `triager-first-poc-authoring`: inline browser JavaScript while it stays readable, attached `poc.js` when long, `attacker.html` for an attacker-origin page, or `poc.py` for listeners, simultaneous sessions, race timing, devices, or cross-origin/server-side steps. Short JavaScript can sit inline in Proof of Concept; Python is always attached as `poc.py` and never pasted into the report. Never place the same script both inline and attached. Do not add a script that repeats what the payload already proves.
 - **Name each proof section by what it proves.** Use `#### Manual Reproduction - <base proof>` for the hand-run payload, URL, or file, and `#### Proof of Concept - <escalation proof>` only when an automated artifact adds proof or performs the escalation. If both sections would prove the same thing, keep Manual Reproduction and drop the other.
@@ -223,7 +226,7 @@ This is an explicit behavioral requirement: the FID-named file is the only new r
 
 ### Report Template
 
-Use these five sections, in this order: Summary, Why it exists, Steps to reproduce, Impact, Remediation. Steps to reproduce holds the hand-run proof and, only when it adds proof, the automated escalation. The numbered lines are examples; keep the ones this finding needs. The `python3 poc.py` block illustrates the attached-Python branch; replace it with the actual artifact's single-line invocation and implemented flags, or with the inline JavaScript or `curl` proof. Rule 6 owns the PoC layout:
+Use these five sections, in this order: Summary, Why it exists, Steps to reproduce, Impact, Remediation. Steps to reproduce holds manual steps for a simple bug, a PoC for the full impact, or both (*Manual steps, a PoC, or both* in PoC rules). The numbered lines are examples; keep the ones this finding needs. The `python3 poc.py` block illustrates the attached-Python branch; replace it with the actual artifact's single-line invocation and implemented flags, or with the inline JavaScript or `curl` proof. Rule 6 owns the PoC layout:
 
 ````text
 ## [Plain one-line title: the vulnerability, where it is, and the strongest proven impact]
@@ -244,13 +247,11 @@ Use these five sections, in this order: Summary, Why it exists, Steps to reprodu
 ### Steps to reproduce
 
 **Prerequisites**
-- [Affected version/build and feature location, only when non-obvious]
-- [Required role and how the reviewer obtains authentication]
-- [Network placement or listener setup, only when applicable]
+- [What do they need for this bug? One short line each, no explanations, such as "A Business account", "Two accounts in the same team", "Chrome 159", or "Python 3.8+".]
 
 #### Manual Reproduction - [what this proves]
 
-[Numbered steps, one action each, straight to the point. Omit this section only when the proof is entirely automated and the artifact performs these steps itself. For a stored payload, add the submit step and the victim-view URL.]
+[For a bug they can see in two or three steps. Numbered, one action each, straight to the point. Leave this section out when it takes more than that. For a stored payload, add the submit step and the victim-view URL.]
 
 1. [Get a webhook URL, for example from `https://webhook.site`. Only when data has to come back.]
 2. [Open this URL as the signed-in victim account, with `YOUR-WEBHOOK` swapped for yours:]
@@ -263,7 +264,7 @@ Use these five sections, in this order: Summary, Why it exists, Steps to reprodu
 
 #### Proof of Concept - [what this proves]
 
-[Use only when an automated artifact adds proof or performs the escalation beyond Manual Reproduction. Still numbered steps: what the reviewer does, in order, not what the script does inside. For inline browser JavaScript, step 1 names the exact entry page, step 2 holds the snippet, and the last step is the expected output. For a standalone artifact, attach `poc.<ext>` and give exactly one command line with only required flags; the script prompts privately for reviewer auth and discovers owned IDs. For inline `curl`, give the request with runtime-auth placeholders and the observed response. Omit this section when Manual Reproduction is the complete proof.]
+[Use when the full impact takes more than the manual steps, or when the bug is too long to do by hand. Still numbered steps: what the reviewer does, in order, not what the script does inside. For inline browser JavaScript, step 1 names the exact entry page, step 2 holds the snippet, and the last step is the expected output. For a standalone artifact, attach `poc.<ext>` and give exactly one command line with only required flags; the script prompts privately for reviewer auth and discovers owned IDs. For inline `curl`, give the request with runtime-auth placeholders and the observed response. Omit this section when Manual Reproduction is the complete proof.]
 
 1. Run this:
 

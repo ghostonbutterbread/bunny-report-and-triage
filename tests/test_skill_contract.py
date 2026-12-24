@@ -275,6 +275,19 @@ class SkillContract(unittest.TestCase):
                 self.assertIn(phrase, self.poc)
         self.assertIn("their webhook URL, and reviewer-owned fixture IDs", self.skill)
 
+    def test_simple_bugs_get_manual_steps_and_long_ones_get_a_poc_that_prints_its_steps(self):
+        rule = self.poc.split("**Manual steps, a PoC, or both.**", 1)[1].split("- **Payload proof first.**", 1)[0]
+        for phrase in (
+            "in two or three steps, with just a browser or one `curl`", "LFI shows the file", "automate it in Proof of Concept",
+            "leave Manual Reproduction out", "It prints each step as it runs", "`--proxy`",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rule)
+        template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
+        self.assertIn("What do they need for this bug? One short line each, no explanations", template)
+        self.assertIn("Leave this section out when it takes more than that", template)
+        self.assertNotIn("Omit this section only when the proof is entirely automated", self.skill)
+
     def test_report_and_triage_output_use_hyphens_not_em_dashes(self):
         report_template = self.skill.split("````text\n", 1)[1].split("\n````", 1)[0]
         decision_template = self.skill.split("```\nTRIAGE DECISION\n", 1)[1].split("\n```", 1)[0]
