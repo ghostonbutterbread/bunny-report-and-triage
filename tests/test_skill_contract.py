@@ -245,10 +245,18 @@ class SkillContract(unittest.TestCase):
         self.assertIn("#### Manual Reproduction - ", report_template)
         self.assertIn("#### Proof of Concept - ", report_template)
         self.assertLess(report_template.index("#### Manual Reproduction"), report_template.index("#### Proof of Concept"))
-        self.assertIn('as seen in PoC step 3', report_template)
-        self.assertIn("do not retell the PoC", report_template)
-        self.assertIn("If the sentence still states the impact after that pointer is removed", self.skill)
-        self.assertIn("This citation limit is the Impact section only", self.skill)
+        impact = report_template.split("### Impact", 1)[1].split("### Remediation", 1)[0]
+        for phrase in ("worst first, one proven impact per bullet", 'Start with "An attacker can ..."', "naming the real things", "do not retell the PoC"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, impact)
+        self.assertNotIn("Regulatory/compliance", impact)
+        self.assertIn("every impact this FID proved, worst first, one per bullet", self.skill)
+        self.assertIn("list a few of the internal services or endpoints you hit and what each one is for", self.skill)
+        self.assertIn("Say what was proven, not what might happen", self.skill)
+        self.assertIn("Three sentences is the most a bullet needs", self.skill)
+        self.assertIn("move these first, then cut them, so no proof is lost", self.skill)
+        self.assertIn("Never cut one if that makes the claim sound bigger than what was proven", self.skill)
+        self.assertNotIn("tie each escalation step to its proof", self.skill)
         self.assertNotIn("state the proof for each step", self.skill)
 
     def test_every_proof_section_is_numbered_steps(self):
