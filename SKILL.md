@@ -181,6 +181,7 @@ Show the recorded vulnerable path and its observed result as the proof of concep
 A supported vulnerability is not yet submission-ready if a capable triager would have to guess any non-standard setup or target-specific step. Mark it YELLOW until the report includes, where applicable:
 
 - the exact affected product version/build and feature location;
+- for a bug in a mobile app's own code, proof that it still works on the newest store build, checked the day the report is written (`apk-testing`), or the program rule that accepts an older build;
 - the minimum required role and a compact explanation of any product-specific role name or numeric role ID;
 - how to obtain each target-specific token, cookie, identifier, or other required value;
 - the placement and reachability requirements for custom test hosts;
