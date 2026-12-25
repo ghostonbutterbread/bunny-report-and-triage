@@ -246,14 +246,17 @@ class SkillContract(unittest.TestCase):
         self.assertIn("#### Proof of Concept - ", report_template)
         self.assertLess(report_template.index("#### Manual Reproduction"), report_template.index("#### Proof of Concept"))
         impact = report_template.split("### Impact", 1)[1].split("### Remediation", 1)[0]
-        for phrase in ("worst first, one proven impact per bullet", 'Start with "An attacker can ..."', "naming the real things", "do not retell the PoC"):
+        for phrase in ("worst first, one proven impact per bullet", "in your own words", "naming the real things", "An action such as a script running is not an impact", "Alternate path:", "do not retell the PoC"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, impact)
         self.assertNotIn("Regulatory/compliance", impact)
         self.assertIn("every impact this FID proved, worst first, one per bullet", self.skill)
         self.assertIn("list a few of the internal services or endpoints you hit and what each one is for", self.skill)
         self.assertIn("Say what was proven, not what might happen", self.skill)
-        self.assertIn("Three sentences is the most a bullet needs", self.skill)
+        self.assertIn("three short sentences at most", self.skill)
+        self.assertIn("Write the consequence, not the action", self.skill)
+        self.assertIn('test notes such as "worked on all three test accounts"', self.skill)
+        self.assertNotIn('Start each bullet with "An attacker can', self.skill)
         self.assertIn("move these first, then cut them, so no proof is lost", self.skill)
         self.assertIn("Never cut one if that makes the claim sound bigger than what was proven", self.skill)
         self.assertNotIn("tie each escalation step to its proof", self.skill)
