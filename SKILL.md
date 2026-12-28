@@ -13,6 +13,7 @@ allowed-tools: [Read, Glob, Grep, Bash, Write, Edit, Agent, WebFetch, WebSearch]
 - **When:** Populated `EVIDENCE.md` needs a submission or Board starter, an existing submission report or its PoC text needs a change, or a triager or program comment needs an answer.
 - **How:** Pick the mode below. A new report runs Phases 1-6 in this file, report-only by default: check the proof, gate readiness, weigh impact, write the report create-only, then give the triage decision.
 - **Principle:** Give triage what they need to reproduce and fix it, and no more.
+- **Done when:** the report and its PoC are real files in the finding's folder, and *Put it on the Board* below comes back with no problems. That goes for edits too.
 
 **Load this skill before writing or editing any report.** Every report write or edit runs through this skill: the Board `STARTER.md`, the FID-named submission report, a legacy `REPORT.md` or `SUBMISSION.md`, and any request that changes report text after a PoC improvement, report comparison, or wording fix. For edits, load `references/editing-existing-report.md` as the mode table below directs. Do not write or edit a report from another skill's or agent's template.
 
@@ -82,7 +83,7 @@ Starter is a quick validity check, not a draft of the final report: every statem
 - Write exactly one new file `<resolved-packet>/STARTER.md`, create-only. Do not create `REPORT.md`, `SUBMISSION.md`, or the final `<target-domain>-<vuln-type>-<FID>.md` here.
 - Keep it short: FID, one-line title, class/asset, the verified claim, exact evidence-index pointers, impact proven so far (or `impact pending` with named open links), and a clear `Status: starter - not submission-ready` line. Do not put secrets, unapproved private content, new PoC behavior, or live-test claims in it.
 - Do not register `STARTER.md` through `finding_report.py`; it is not `report_path` and never implies submission readiness. Board lists it from the packet until the final FID-named report exists; then the final report becomes the packet's main report and `STARTER.md` stays as a packet file.
-- Return the path and what is still missing for the final report.
+- Return the path and what is still missing for the final report. When you write the final report, finish with *Put it on the Board*.
 
 ## PHASE 1: INTAKE
 
@@ -345,6 +346,20 @@ If essential information is missing from the supplied evidence and cannot be est
 After the read-back, tell the user the absolute path, cited evidence-index IDs, and whether this run performed live testing; do not imply platform submission.
 
 ---
+
+## PUT IT ON THE BOARD
+
+The operator reads reports and runs PoCs from Bounty Board, which shows what's in the finding's folder. There's nothing to upload: a file in that folder is on the Board, and a file anywhere else isn't. This is an explicit operator requirement. Do it every time you write or change a report or its PoC, whether or not the Board is running:
+
+1. **Put the files in the packet.** Copy in the finished PoC and anything else the report tells the reader to use. Real files, not links, and not a path in scratch or `/tmp`. If you keep working on the PoC somewhere else, copy it in again each time it changes. Copying a finished PoC in doesn't count as changing it.
+2. **Register the final report and check it.** With BBH, run this, and run it again after any later change:
+
+   ```bash
+   bbh agents/finding_report.py <program> <FID> --lane <lane> --report <resolved-packet>/<target-domain>-<vuln-type>-<FID>.md
+   ```
+
+   It asks a running Board what it shows. Fix whatever it lists under `problems` and run it again: exit 3 means the report is registered but the reader would be missing something. If a coordinator registers your reports, do step 1 and hand them this command.
+3. **Say what's there.** Give the operator the FID, the report's file name and the PoC's file name. If you're stopping at the starter, say that too, and what the final report still needs. The Board can't say why there's no final report.
 
 ## PHASE 6: TRIAGE DECISION
 
