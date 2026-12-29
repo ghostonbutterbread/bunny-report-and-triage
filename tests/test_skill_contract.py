@@ -168,10 +168,9 @@ class SkillContract(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertTrue(phrase in self.skill, f"Missing: {phrase}")
 
-    def test_a_failed_proof_never_falls_back_to_a_console_snippet(self):
-        self.assertIn("No console snippets to get the PoC going", self.poc)
-        self.assertIn("as a check, a fallback, or a fix for a proof that didn't run", self.poc)
-        self.assertIn("When they say it doesn't reproduce", self.replies)
+    def test_the_report_has_no_console_snippet_as_a_check_or_fix(self):
+        self.assertIn("No console snippets as a check or a fix", self.poc)
+        self.assertIn("it doesn't go in the report's steps", self.poc)
 
     def test_dependent_setup_requires_standalone_guided_poc_and_manual_replay(self):
         for phrase in (

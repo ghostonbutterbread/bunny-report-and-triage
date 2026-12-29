@@ -21,7 +21,6 @@ Load this before drafting a reply to a triager follow-up, a program comment, a d
 - Include a PoC only when it helps the recipient reproduce or understand the point. Prefer a short request, `curl` command, or code snippet with required prerequisites and the decisive observed result.
 - When custom infrastructure is needed, prefer an approved owned hosted artifact and a `curl` command pointing to it where feasible and helpful. Verify recipient access when possible and accurately state access, dependencies, and availability; do not imply an unverified URL is accessible. Do not publish or host without authorization.
 - Never expose live credentials or private data, and do not claim an untested PoC was verified.
-- When they say it doesn't reproduce, find out why before explaining the bug again. Ask for the report the PoC prints when it fails, or fix the PoC so it prints one. Give them the likeliest cause and a fix they can click through, never a console snippet to try.
 - Any PoC you create or revise for a reply, including a short `curl`, MUST load `triager-first-poc-authoring` and `poc-tooling-policy` first; `SKILL.md` PoC rules and the applicable existing proof-packaging guidance own the rest, so do not invent another threshold.
 
 ## Deliver
