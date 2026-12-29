@@ -87,15 +87,32 @@ class SkillContract(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.skill)
 
-    def test_triage_decision_includes_evidence_qualified_practical_path(self):
+    def test_triage_decision_opens_with_how_the_bug_is_used(self):
         phase = self.skill.split("## PHASE 6: TRIAGE DECISION", 1)[1].split("## Related skills", 1)[0]
         template = phase.split("```\nTRIAGE DECISION\n", 1)[1].split("\n```", 1)[0]
-        self.assertLess(template.index("Action:"), template.index("Practical Exploitation Path:"))
-        self.assertLess(template.index("Practical Exploitation Path:"), template.index("Report:"))
+        order = ("Attacker path:", "Victim:", "Starts with:", "Attacker gets:", "IDs:", "Next step:", "Blocked by:",
+                 "End goal:", "Controls bypassed:", "Difficulty:", "Duplicate risk:", "Severity:", "Action:", "Report:")
+        places = [template.index(label) for label in order]
+        self.assertEqual(places, sorted(places))
+        self.assertNotIn("Practical Exploitation Path", self.skill)
         for phrase in (
-            "attacker prerequisite", "victim interaction", "user or server impact",
-            "proven", "inferred", "untested", "Not established", "missing link",
-            "report-only", "chat-only",
+            "opening the link is click 1", "If nobody has to do anything (IDOR, SSRF, RCE), leave out `Victim`",
+            "leave out a line that doesn't fit this bug, and add one if the bug needs it",
+            "`SCRIPT IN THEIR TAB`", "It isn't a session", "`OWN ACCOUNT`", "`DATA`", "`SERVER`",
+            "Say who has to pass a captcha", "don't call that a blocker until it's been tried", "A check that was never there isn't a bypass",
+            "proven, inferred or untested", "never imply an untested link was confirmed",
+            "Not established", "missing link", "report-only", "chat-only",
+            "the coordinator shows it to the operator as it is",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, phase)
+
+    def test_duplicate_risk_uses_difficulty_when_there_are_no_numbers(self):
+        phase = self.skill.split("## PHASE 6: TRIAGE DECISION", 1)[1].split("## Related skills", 1)[0]
+        for phrase in (
+            "let the difficulty decide and say that's what you used",
+            "The hard part only counts when it's in the bug or needed to reach it",
+            "Leave out how many hours it took",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, phase)

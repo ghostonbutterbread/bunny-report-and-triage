@@ -368,22 +368,73 @@ Present this summary to the user in chat whether a report was created or a RED/Y
 ```
 TRIAGE DECISION
 ═══════════════
-Tested:      [NO - report-only source review / YES or PARTIAL - only under separate live authorization]
-Validation:  [CONFIRMED / PARTIALLY CONFIRMED / UNVERIFIED / NOT REPRODUCIBLE]
-Submission:  [GREEN / YELLOW / RED]
+Attacker path:     [LINK / DM / STORED / DIRECT REQUEST, N clicks - what the victim opens, or what the attacker sends]
+  Victim:          [whose account, and the role it needs]
+  Starts with:     [the account, seat or access the attacker needs first]
+Attacker gets:     [SCRIPT IN THEIR TAB / SESSION / TOKEN / OWN ACCOUNT / DATA / SERVER - what it is, in plain words]
+  IDs:             [where the attacker gets the IDs]
+  Next step:       [how that turns into the end goal]
+  Blocked by:      [captcha, password, 2FA - and the way round it]
+End goal:          [account takeover, data leak, ... - what's proven, and what isn't]
+Controls bypassed: [first → second, or none]
+Difficulty:        [EASY / MEDIUM / HARD - why]
+Duplicate risk:    [HIGH / MEDIUM / LOW / UNKNOWN - why, with source/date for any numbers]
+
 Severity:    [Original] → [Escalated]
 CVSS:        X.X - CVSS:3.1/AV:X/AC:X/PR:X/UI:X/S:X/C:X/I:X/A:X
+Tested:      [NO - report-only source review / YES or PARTIAL - only under separate live authorization]
+Validation:  [CONFIRMED / PARTIALLY CONFIRMED / UNVERIFIED / NOT REPRODUCIBLE]
 Confidence:  [HIGH / MEDIUM / LOW]
-Duplicate risk: [HIGH / MEDIUM / LOW / UNKNOWN - concise evidence and source/date]
+Submission:  [GREEN / YELLOW / RED]
 Action:      [REVIEW CANDIDATE / STRENGTHEN / DO NOT SUBMIT]
 Bounty Est:  [$range]
-Practical Exploitation Path: [concise, evidence-qualified path to user or server impact]
 Report:      <resolved-packet>/<target-domain>-<vuln-type>-<FID>.md (only if created)
 ```
 
-**Duplicate risk.** Assess duplicate risk separately from whether the vulnerability is proven. If the program is known, consult `duplicate-intelligence.md` in its canonical scope directory when present; `pullscope` owns that directory (default `~/Shared/scopes/<program>/`). Resolve the directory from the saved scope, not a literal owner/handle string (`owner/demo` uses `demo`). Use supplied or already-local target/category known-issue counts, disclosed reports, program duplicate-grouping rules, and confirmed local outcomes with source and observation date. Compare root cause and affected functionality, not just vulnerability labels or hostnames; do not attribute wildcard or program totals to a specific subdomain. Mark missing, stale, unmatched, or inadequate evidence UNKNOWN, not LOW. Preserve the meaning and confidence of each count: label an inferred accepted-versus-submission mapping as inferred, and never treat total submissions minus accepted as the duplicate count because submissions can have other outcomes. A high aggregate count is not a calculated probability or proof of a duplicate; label a platform-confirmed duplicate explicitly. Keep this assessment in chat, not in the paste-ready report; in report-only mode do not contact the target or fetch a platform/API for this assessment. Comparison is duplicate analysis, not shared validation: a related report is a separate FID, so keep its validation out of this report and re-run any shared chain for this FID before claiming it.
+**The exploit lines, Attacker path to Difficulty.** These are chat-only, and they come first because they answer what the operator asks first: how does this hit someone, what do we walk away with, and can we finish the job with it? Keep each to one short line. They're flexible: leave out a line that doesn't fit this bug, and add one if the bug needs it.
 
-**Practical Exploitation Path.** This chat-only field is a concise, finding-specific overview using arrows: attacker prerequisite and action → victim interaction if required → concrete user or server impact. Omit victim interaction when unnecessary. Distinguish proven behavior and impact from inferred or untested delivery or effects; never imply an untested link was confirmed. If no practical path is supported, write `Not established` and name the missing link. In report-only mode, use recorded evidence and do not contact the target or run a PoC to fill this field. Keep it high-level; the report owns technical reproduction details.
+- **Attacker path:** how it gets to the victim or the server, then the clicks. Count from when the victim receives it, so opening the link is click 1. If nobody has to do anything (IDOR, SSRF, RCE), leave out `Victim` and the clicks. `Starts with` is for any bug where the attacker needs something first, such as a read-only seat in the same company.
+- **Attacker gets:** what they're actually holding, starting with the kind, so it's clear whether they can log in. If they end up with two things, lead with the one that matters most and give the other its own line:
+  - `SCRIPT IN THEIR TAB`: acts as the victim, and it's gone when the tab closes. It isn't a session. Only say the cookies or token were taken if this packet shows it.
+  - `SESSION` or `TOKEN`: whose it is, what it opens, and how long it lasts if you know.
+  - `OWN ACCOUNT`: a new login that belongs to the attacker, and its role.
+  - `DATA`: whose, and whether they can read, change or delete it. For an IDOR, say in `IDs` where the attacker gets the IDs.
+  - `SERVER`: code runs there, and what it can reach from there.
+  - Something else, such as changing a setting on someone's account? Say it in your own words.
+- **Next step** and **Blocked by:** how someone holding that gets to the end goal by hand, and what's in the way. Say who has to pass a captcha. In the attacker's own browser they solve it like anyone else. Script already running in the page can often get a token from an invisible one (reCAPTCHA v3) by asking the page's own widget, so don't call that a blocker until it's been tried. If neither works, name the way round it or say there isn't one yet. Leave `Blocked by` out when nothing is in the way.
+- **End goal:** where it ends up, such as account takeover, company takeover or a data leak. Say which parts are proven, inferred or untested, and never imply an untested link was confirmed. If a link is still missing, name the goal, then write `Not established` and name the missing link, even when the severity is High or Critical.
+- **Controls bypassed:** only protections that were meant to stop us and didn't, in the order we got past them, such as `CSP → HTML sanitizer`. A check that was never there isn't a bypass, so `none` is a fine answer.
+- **Difficulty:** `EASY` is what a scanner or the first few tries would find. `MEDIUM` took one real trick or some digging. `HARD` took several: an odd spot, a bypass we had to work out, or things we had to know first. Then say why: was it in the usual spot, or somewhere most people don't look? Is the trick on public lists? What did we have to know first, such as an earlier finding, a special account, or the app's code? Leave out how many hours it took and what broke along the way.
+
+In report-only mode fill these in from recorded evidence; do not contact the target or run a PoC for them. The finding's `Attacker gets` and `Attacker needs` text in the ledger often has them already, but check it against this packet. The reproduction steps stay in the report. If you're a worker, send the whole table back to the coordinator, and the coordinator shows it to the operator as it is.
+
+Two filled in, both made up:
+
+```
+Attacker path:     STORED, 1 click - project name; the admin opens the archive list
+  Victim:          workspace Admin
+  Starts with:     a free account invited to one project
+Attacker gets:     SCRIPT IN THEIR TAB - acts as the Admin until the tab closes
+  Next step:       the script invites the attacker as Admin, they accept from their own inbox
+  Blocked by:      nothing; the invite asks for no password
+End goal:          workspace takeover - invite proven, accepting it untested
+Controls bypassed: HTML sanitizer → CSP
+Difficulty:        HARD - only the archive list skips the encoder, and the CSP bypass came from reading the app's code
+Duplicate risk:    LOW - odd spot, two controls, private program with 40 hunters (2026-12-01)
+```
+
+```
+Attacker path:     DIRECT REQUEST
+  Starts with:     a read-only seat in the same company
+Attacker gets:     DATA - every invoice in the company: read and delete
+  IDs:             they count up by one
+End goal:          data leak and tampering, proven; no account takeover
+Controls bypassed: none, the check is missing
+Difficulty:        EASY - standard read-only user test
+Duplicate risk:    HIGH - easy to find, 12 known access issues on this target (2026-12-01)
+```
+
+**Duplicate risk.** Assess duplicate risk separately from whether the vulnerability is proven. If the program is known, consult `duplicate-intelligence.md` in its canonical scope directory when present; `pullscope` owns that directory (default `~/Shared/scopes/<program>/`). Resolve the directory from the saved scope, not a literal owner/handle string (`owner/demo` uses `demo`). Use supplied or already-local target/category known-issue counts, disclosed reports, program duplicate-grouping rules, and confirmed local outcomes with source and observation date. Compare root cause and affected functionality, not just vulnerability labels or hostnames; do not attribute wildcard or program totals to a specific subdomain. Missing, stale, unmatched, or inadequate numbers count as UNKNOWN, not LOW. With no numbers for this class, only a program total or nothing at all, let the difficulty decide and say that's what you used: a HARD bug in an unusual spot on a private program with few hunters can be LOW, and an EASY one on a busy program is probably HIGH. The hard part only counts when it's in the bug or needed to reach it; a hard chain after an easy bug doesn't, because triage matches the root cause. Preserve the meaning and confidence of each count: label an inferred accepted-versus-submission mapping as inferred, and never treat total submissions minus accepted as the duplicate count because submissions can have other outcomes. A high aggregate count is not a calculated probability or proof of a duplicate; label a platform-confirmed duplicate explicitly. Keep this assessment in chat, not in the paste-ready report; in report-only mode do not contact the target or fetch a platform/API for this assessment. Comparison is duplicate analysis, not shared validation: a related report is a separate FID, so keep its validation out of this report and re-run any shared chain for this FID before claiming it.
 
 If RED: explain what's wrong and what would fix it.
 If YELLOW: explain what's borderline and whether escalation helped.
